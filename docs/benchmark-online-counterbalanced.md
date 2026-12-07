@@ -2,8 +2,8 @@
 
 This frozen follow-up replays the existing synthetic task stream under every
 ordering of its three operator-family phases. It tests whether the previous
-phase-order pattern is consistent across these six schedules. It does not
-change the learner, establish causality, test physical sensing, or measure
+phase-order pattern is consistent across these six schedules. It keeps
+the learner unchanged and does not test causality, physical sensing, or
 hardware energy.
 
 ## Frozen inputs and schedule
@@ -72,15 +72,15 @@ The diagnostic labels underperformance *consistent across orders* only if,
 at budget 144, persistent SNN has both fewer accepted tasks and fewer correct
 first-lane choices than frozen SNN and episode-reset SNN in all six orders.
 This is a descriptive label, not a prerequisite for further investigation.
-An exploratory mechanism follow-up may be considered if the pooled budget-
-144 results show fewer persistent-SNN accepted tasks and no more correct
+
+An exploratory mechanism follow-up may be considered if the pooled budget-144
+results show fewer persistent-SNN accepted tasks and no more correct
 first-lane choices than both frozen and episode-reset SNN, and persistent
 SNN has fewer accepted tasks than episode-reset SNN in at least four of the
-six orders. This trigger is exploratory evidence, not statistical
-significance or proof of a phase-order effect. It does not establish that
-carryover caused underperformance. Do not change this protocol or tune
-learning parameters based on its outcomes. Any mechanism test requires its
-own frozen design.
+six orders. This trigger is exploratory only; it neither tests statistical
+significance nor proves a phase-order effect or carryover causation. Do not
+change this protocol or tune learning parameters based on its outcomes. Any
+mechanism test requires its own frozen design.
 
 Retain all failures in summaries and denominators. Report CPU as host process
 time including policy setup/reset, graph execution, online update, and held

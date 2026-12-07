@@ -47,7 +47,7 @@ but costs 3.89 times its CPU. The original no-context reset observation
 total-work or hardware-energy advantage is established here.
 
 The exploratory diagnosis flag is false because persistent first-choice
-count now exceeds frozen. That flag is not an acceptance gate: it does not
+count exceeds frozen in this run. That flag is not an acceptance gate: it does not
 mean the acceptance deficit or persistent-learning problem has been fixed.
 
 ## Fixed-encoder capacity

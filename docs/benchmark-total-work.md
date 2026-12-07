@@ -57,7 +57,7 @@ The optimization rule requires exact behavior across both engines and
 repeats and at least a 20% pooled paired mean attempt-CPU reduction at cap
 8,192 for trained SNN, MLP and recurrent separately. All controls, caps and
 repeat-specific ratios remain in the report even if that rule fails. A
-generic runtime optimization does not establish an SNN advantage.
+generic runtime optimization does not imply an SNN advantage.
 
 Run after the affected verification passes:
 

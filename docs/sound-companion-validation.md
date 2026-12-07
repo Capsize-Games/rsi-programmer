@@ -49,8 +49,8 @@ Silence and generated noise are rejected. Test queries are never added to
 training memory and never invoke actions.
 
 These queries informed development, so this is a regression demonstration,
-not an independent accuracy benchmark. It does not establish recognition
-of a person's sounds, open-world rejection, an SNN advantage or chip energy.
+not an independent accuracy benchmark. It does not test personal-microphone
+recognition, open-world rejection, an SNN advantage, or chip energy.
 The app starts with an empty personal memory; its test panel is for fresh
 microphone examples after the owner teaches sounds.
 
@@ -58,7 +58,7 @@ microphone examples after the owner teaches sounds.
 
 The initial generated check recognized 1/3 families and then 3/4 after
 adding the fourth. It accidentally changed the original query seeds
-between those two stages, so it cannot establish retention. Its report is
+between those two stages, so it cannot measure retention. Its report is
 retained unchanged. The corrected same-query check after timing alignment
 recognized 1/3 and 2/4; no wrong labels occurred.
 

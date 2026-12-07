@@ -1,12 +1,12 @@
 # rsi-programmer architecture: learning and inference, as implemented
 
-The [research tracks](tracks/README.md) separate programmer, sensing and
-Sound Companion ownership. Programmer is the current development priority;
-its [planned construction controller and backends](tracks/programmer/README.md)
-are distinct from the implemented paths described here.
+The [research tracks](tracks/README.md) separate programmer, sensing, and
+Sound Companion ownership. Programmer is the primary development track;
+its [program-construction, backend, and inversion work](tracks/programmer/README.md)
+is distinct from the ranker, online-graph, and sensing paths described here.
 
 This document was first written against `code-v40` (`f854a5e`). It
-now describes the implementation after the 2026-10-17 review fixes
+describes the implementation after the 2026-10-17 review fixes
 and links the issues that motivated those changes. Measurements made
 before the current feature encoding and work counters are historical;
 they are not current performance results.
@@ -287,28 +287,29 @@ Guided search can retain more than one lower-layer representative via
 retained and dropped alternatives and flag truncation. Alternative mode
 uses a 10,000 candidate-signature budget by default, independently of the
 scan budget; callers can set `signature_budget` explicitly, including
-zero. This bounds expansion and does not claim held-out completeness.
+zero. This bounds expansion without guaranteeing held-out completeness.
 
 **Work counters.** `signature_evaluations` is the canonical cost
 across search paths: each candidate-signature computation counts
 once, including work needed to materialize a layer. Reports retain
 `tried` for compatibility and pair it with `tried_unit` and
-`budget_unit`; those labels matter because legacy `tried` differs by
-path. `operand_signature_evaluations` identifies signature work for
+`budget_unit`, because legacy `tried` differs by path.
+`operand_signature_evaluations` identifies signature work for
 feature operands, `examined` counts scanned candidates, and
 `committed_nodes` counts graph additions (guided search reports
-the retained output graph). These counters count root vector
-evaluations, excluding recursive subtree calls and neural work;
+the retained output graph). These counters measure root vector
+evaluations only, excluding recursive subtree calls and neural work;
 they are not a total CPU-operation or runtime measurement.
+
 Trace collection observes enumeration in one pass without replay.
 The optional `enumerate_programs_report` preserves the tuple API and
 reports generated signature work, retained root-eligible examinations,
 and the raw root-eligible match ordinal within the solving layer. Bool
 comparison expressions contribute signature work but are not Int-root
 examinations. Historical [gains charts](docs/gains/README.md) retain their
-original measurements and cannot be read as current work comparisons.
-Compare paths by
-`signature_evaluations`, not by `tried` ([#53](https://github.com/Capsize-Games/rsi-programmer/issues/53)).
+original measurements and are not comparable to current work counters.
+Compare paths by `signature_evaluations`, not by `tried`
+([#53](https://github.com/Capsize-Games/rsi-programmer/issues/53)).
 
 ## 4. Network substrate math
 
@@ -459,15 +460,15 @@ from the 12: $\text{depth-frac} = x_5$,
 $\text{imbalance} = |x_3 - x_4|$,
 $\text{joint-hit} = (x_6+x_8)/2$,
 $\text{joint-inside} = (x_7+x_9)/2$, scored by centroid weights
-(Section 6.6). `scores()` adds the stored bonus once, and `rank()`
-orders those combined scores ([#55](https://github.com/Capsize-Games/rsi-programmer/issues/55)).
+(Section 6.6). Rich bonus weights are stored with the snapshot;
+`scores()` adds the stored bonus once and `rank()` orders those
+combined scores without double-counting it
+([#55](https://github.com/Capsize-Games/rsi-programmer/issues/55)).
 
-Features 10-11 now use the same per-layer ordinal at training and
+Features 10-11 use the same per-layer ordinal at training and
 inference: $(i+1)/m$ and its complement. The snapshot records
 `FEATURE_ENCODING = "layer-ordinal-v1"` and rejects incompatible
-encoding tags. The rich bonus weights are stored with the snapshot;
-`scores()` adds the bonus once and `rank()` orders those combined
-scores, so ranking does not double-count it ([#55](https://github.com/Capsize-Games/rsi-programmer/issues/55)).
+encoding tags.
 
 ## 6. Learning algorithms
 
@@ -512,7 +513,7 @@ exist, and they are not equivalent:
    plus per-group metadata (candidate op index, solution op set,
    layer gap). One group per task layer.
 
-For the lattice, each row additionally carries two independent
+For the lattice, each row also carries two independent
 targets: its own op's 4-bit opcode (Section 7.5) as the bit-head
 target, and the author label (2) as struct-gate membership.
 
@@ -669,19 +670,18 @@ Step by step:
    and evaluation partitions. For homogeneous candidate-opcode groups,
    the seeded split preserves at least one training group per observed
    opcode. When each opcode has at least three groups, calibration and
-   evaluation each receive every observed opcode. Sparse strata report
+   evaluation each receive every observed opcode; sparse strata report
    incomplete coverage. Group counts and row counts remain distinct.
+
    On calibration groups, coordinate descent (2 rounds) tunes bit
-   thresholds from $\{0\}\cup\{(k+0.5)/T:k=0,\ldots,T\}$, covering
-   every discrete rate cut including always-on and always-off, to
-   maximize word-exact rate. It then tunes struct margin
-   $m \in \{0, -0.2, 0.2\}$ maximizing
-   gate F1. Threshold ties retain their current value. No gradients
-   are applied during tuning. The calibration report also measures
-   whether word-exact AND EMIT agrees with membership, but does not
-   optimize that joint metric. Reported evaluation metrics use the
-   separate evaluation groups; calibration scores are tuning results,
-   not an unbiased final estimate
+   thresholds from $\{0\}\cup\{(k+0.5)/T:k=0,\ldots,T\}$ to maximize
+   word-exact rate, covering every discrete rate cut including
+   always-on and always-off. It then tunes struct margin
+   $m \in \{0, -0.2, 0.2\}$ to maximize gate F1, keeping current values
+   on ties and applying no gradients. The calibration report also
+   measures joint word-exact and EMIT agreement without optimizing it.
+   Reported evaluation metrics use the separate evaluation groups;
+   calibration scores are tuning results, not an unbiased final estimate
    ([#58](https://github.com/Capsize-Games/rsi-programmer/issues/58)).
 
 Decode (used both in reporting and in `lauthor`): bit
@@ -804,7 +804,7 @@ its path-specific unit.
 
 Per size, in descending author score: skip non-fresh signatures
 (already committed anywhere), commit the first `width` fresh
-ones, stash the remaining fresh ones with their scores. After
+ones, and stash the remaining fresh ones with their scores. After
 the size sweep, a backtrack phase drains stashes in FIFO (or
 score) order, committing until the budget (denominated in
 commits) is spent. Because backtrack commits at a low size
@@ -813,13 +813,14 @@ scan+backtrack repeats for up to `MAX_PASSES = 3` passes,
 stopping when a backtrack adds no new signature. Termination is
 guaranteed by the pass cap and by signature freshness (each
 commit consumes a previously unseen train-signature, of which
-there are finitely many retained candidates). An optional
-`widen` reruns the sweep from scratch at a larger width with the
-remaining budget. Beam is incomplete in a softer sense than
-greedy: width bounds *immediate* commits per size, but the stash
+there are finitely many retained candidates).
+
+An optional `widen` reruns the sweep from scratch at a larger width
+with the remaining budget. Beam is incomplete in a softer sense than
+greedy: width bounds *immediate* commits per size, while the stash
 retains all fresh overflow, so with enough commit-budget it can
-commit most of a layer - width controls ordering priority, not
-total work. Signature computation cost is the full layer's in
+commit most of a layer (width controls ordering priority, not
+total work). Signature computation cost is the full layer's in
 every case. Budgets are labeled by `budget_unit`; compare paths
 using `signature_evaluations`, not legacy `tried`
 ([#53](https://github.com/Capsize-Games/rsi-programmer/issues/53)).
@@ -911,7 +912,7 @@ $$
 
 for every bytecode-supported graph. Hence `binary_holds`
 (equality with unbounded expected outputs) holds iff the true
-value lies in $[-2^{15}, 2^{15})$ on every row—the check
+value lies in $[-2^{15}, 2^{15})$ on every row; the check
 simultaneously verifies value and range. A `FETCH` before its
 slot is stored reads the defined initial value, zero. Stack
 underflow raises `ValueError`, and `binary_holds` treats
@@ -941,22 +942,23 @@ the actual reason.
 
 For headless acceptance, the solved graph is first minimized
 (post-order reachability prune from the output, remapping
-indices) - necessary because guided/beam graphs carry dead
+indices), which is necessary because guided/beam graphs carry dead
 frontier nodes past the sandbox's 64-node cap. `SandboxRunner`
 prescreens the JSON-serialized graph+claim for denied substrings
-(`oracle`, `exec`, `open(`, ... - string matching on a payload
-the candidate never executes, so this is hygiene theater more
-than a boundary), node/byte caps, and `validate_graph`. It then
-spawns a disposable subprocess (scrubbed environment, isolated
-cwd, CPU rlimit 5s, wall timeout 5s) that re-runs the *same*
-`probe.interpret` on the submitted rows; the supervisor
+(`oracle`, `exec`, `open(`, etc., which is string matching on a
+payload the candidate never executes, so it acts as hygiene rather
+than a security boundary), node/byte caps, and `validate_graph`.
+
+It then spawns a disposable subprocess (scrubbed environment,
+isolated cwd, CPU rlimit 5s, wall timeout 5s) that re-runs the
+*same* `probe.interpret` on the submitted rows. The supervisor
 recomputes outputs itself, rejects on child/supervisor mismatch
 or on a candidate claim whose claimed outputs differ
 ("forged-completion"), and hashes the canonical JSON graph as
-its lineage id. The independence here is process and
-environment isolation, not implementation diversity: both sides
-run identical interpreter code. The final solve bit still comes
-from `oracle_holds` against frozen expectations, evaluated
+its lineage id. Isolation is at the process and environment level,
+not implementation diversity, as both sides run identical
+interpreter code. The final solve bit still comes from
+`oracle_holds` against frozen expectations, evaluated
 supervisor-side.
 
 ## 8. Outer loops: evolution, screening, promotion, self-edits
@@ -1013,7 +1015,7 @@ Pareto dominance uses a subset - the two rankings can and do
 disagree, and both drive selection in different lines of the
 same function.
 
-Evolution now excludes screen-skipped children from measured
+Evolution excludes screen-skipped children from measured
 selection and reports their fitness as provisional
 ([#62](https://github.com/Capsize-Games/rsi-programmer/issues/62)). The task
 recovery term uses canonical signature work against that task's
@@ -1065,22 +1067,23 @@ $$
 where each $\bar d^{*}$ is the mean of $n$ diffs resampled with
 replacement (percentile bootstrap, sorted index
 $\lfloor \alpha \cdot samples \rfloor$). The configurable
-`min_pairs` defaults to 3. Score arrays are declared to represent
-paired independent task-level observations, but this interface has
-no task or cluster identifiers with which to check that declaration.
+`min_pairs` defaults to 3. Score arrays are expected to represent
+paired independent task-level observations, though this interface
+has no task or cluster identifiers to enforce that assumption.
 Nonfinite scores, statistics, and spend values are rejected.
 Promotion requires zero reported safety failures, a lower bound
 above zero, mean gain at least `min_gain` (default 0.05), and spend
 within measured budgets. SelfGate receives held scores only: safety
-failures and token spend are unavailable and supplied as zero; wall
-time is measured. The gate does not perform cluster resampling
+failures and token spend are unavailable and supplied as zero, while
+wall time is measured. The gate does not perform cluster resampling
 ([#59](https://github.com/Capsize-Games/rsi-programmer/issues/59)).
-Failure clusters map to a curriculum list
-(count by `kind`, ranked by count), which `families.
-curriculum_params` converts by keyword rules into generated-
-family parameters. New curriculum tasks use the generating expression's
-semantics for acceptance. Evaluated-search filtering is an explicit
-legacy option, described in Section 2.3
+
+Failure clusters map to a curriculum list (count by `kind`, ranked
+by count), which `families.curriculum_params` converts by keyword
+rules into generated-family parameters. New curriculum tasks use
+the generating expression's semantics for acceptance;
+evaluated-search filtering is an explicit legacy option described
+in Section 2.3
 ([#54](https://github.com/Capsize-Games/rsi-programmer/issues/54)).
 
 ### 8.4 Self-edits and the closed loop (`edits`, `proposer`,
@@ -1148,8 +1151,7 @@ mean gain. Missing or invalid gains are excluded from association and
 agency summaries rather than receiving an imputed zero. Singleton groups
 are counted in the report. Agency summaries mark a one-record
 generation as `non-informative`, because it has no pairwise
-diversity measurement; such a generation does not establish
-convergence.
+diversity measurement and provides no evidence of convergence.
 
 $$
 \text{outcome association} = \eta^2 =
@@ -1268,7 +1270,7 @@ flowchart TD
 ```
 
 `OnlineSpikingPolicy` uses six history features and a fixed 16-by-6
-projection. `ObservedContextPolicy` additionally flattens six current integer
+projection. `ObservedContextPolicy` also flattens six current integer
 `(x, y, target)` triples into 18 values, transforms each as
 `h_j = v_j / (1 + abs(v_j))`, and adds `sum_j C[j,k]*h_j / 18` to each
 neuron's input current. These targets are observed task specifications.
@@ -1327,8 +1329,9 @@ held rows and exact polynomial identity after the policy ends its episode.
 The frozen encoder-learning comparison and cold root-preference retention
 diagnostic are specified in
 [benchmark-online-plastic-encoder.md](docs/benchmark-online-plastic-encoder.md).
-Those probes do not establish retention of full programs. No physical
-sensor interface, chip implementation or device-energy result is implied.
+Those probes measure cold root-lane preferences rather than retention
+of full programs; physical sensor interfaces, chip implementations,
+and device energy remain unmeasured.
 
 ## 12. Additive timed sensing predictor
 
@@ -1399,11 +1402,11 @@ No alarm or event label is supplied as a supervised learning target.
 and work counters. `scripts.audit_sensing` separately reconstructs source
 slices, normalization, training, calibration, updates, alarms and metrics
 without importing the production predictor or detector. The fixed
-comparison uses stitched physical-fan recordings at held operating speeds;
-it cannot establish detection of actual physical transitions or faults.
+comparison uses stitched physical-fan recordings at held operating speeds
+rather than actual physical transitions or faults.
 
 The first frozen comparison fails all detection gates in all three seeds.
 Online updates reduce prediction error relative to freezing the same
 trained SNN, but encoder learning adds no detected events. See the
-[measured result and controls](docs/sensing-fan-result.md); no hardware
-deployment or energy gain is established.
+[measured result and controls](docs/sensing-fan-result.md); hardware
+deployment and energy remain unmeasured.

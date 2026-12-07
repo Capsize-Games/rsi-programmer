@@ -1,4 +1,4 @@
-# SNN Programming Plan — Signal Modules That Emit Graph Calls
+# SNN Programming Plan: Signal Modules That Emit Graph Calls
 
 > Historical plan, first proposed on 2026-10-15. Some components were later
 > implemented; the delivery log below records stages, not current acceptance.
@@ -63,7 +63,7 @@ graph; the oracle judges held-out behaviour.** The surface form of
 - Math (signatures, gaps) is *feedback* to the modules.
 - Graph calls (`{"op": "add", "type": "Int", "args": [...]}`) are the
   *program*.
-- Rendered Python (`probe.render_source`) is a report artifact only —
+- Rendered Python (`probe.render_source`) is a report artifact only,
   never executed. Do not let any issue below turn this into a text
   generator.
 
@@ -72,7 +72,7 @@ and fully checkable before execution (`validate_graph` rejects unknown
 ops, cycles, forward refs, wrong arity). The SNN never needs to emit
 syntax; it needs to emit *decisions* (which op, which operands, emit
 or stop). That is exactly what spikes are good at, and it keeps the
-engine — not the learner — deciding success.
+engine (not the learner) deciding success.
 
 ## 3. Target architecture
 
@@ -95,17 +95,17 @@ triple, so cost explodes as `|ops| × |refs|²` and no signal ever
 "means" an operand. Factor it into `TopologySpec` stages connected by
 `Edge`s, each with a population readout:
 
-- **TaskEncoder** — turns (rows, target, built signatures) into a spike
+- **TaskEncoder:** turns (rows, target, built signatures) into a spike
   drive. Replace scalar hit/inside fractions with a population over
   signature positions so *which* rows match is transmitted, not just
   how many.
-- **OpModule** — population over `OPS`; winner-take-all decides the op.
-- **OperandModules (L/R)** — pointer populations over available refs
+- **OpModule:** population over `OPS`; winner-take-all decides the op.
+- **OperandModules (L/R):** pointer populations over available refs
   (inputs + built nodes). Cost becomes `|ops| + 2|refs|`.
-- **StructureModule** — EMIT / STOP / CONTINUE + depth budget. Today
+- **StructureModule:** EMIT / STOP / CONTINUE + depth budget. Today
   the outer `for size in 1..bound` loop decides structure; the module
   must emit that decision as a signal.
-- **Feedback edge** — signature of the proposed node re-enters
+- **Feedback edge:** signature of the proposed node re-enters
   TaskEncoder (open-gap as spikes), so modules *converse* across
   steps instead of scoring a static batch.
 
@@ -160,7 +160,7 @@ must be rebuilt sequentially (their builders died uncommitted).
 3. Sandbox verdicts are recomputed supervisor-side; `claim_ignored`
    stays true.
 4. Promotion needs `PromotionGate` (bootstrap lower > 0, gain ≥ 0.05,
-   zero safety failures) — learner scores alone prove nothing.
+   zero safety failures); learner scores alone prove nothing.
 5. Budgets stop, not fail (`HeadlessLoop` `stopped-not-failed`);
    fidelity caps/biases are recorded in every report (`scale._consts`).
 
@@ -241,7 +241,7 @@ File Issues 01–10 below **verbatim** (title, labels, body) in
 dependency order. Do not implement anything in the filing turn. Link
 each new issue to its dependencies with "Depends on #N" once numbers
 exist. Milestone: `signal-programming`. Labels use the repo defaults
-plus `snn`, `rsi`, `fidelity` where shown — create labels if missing,
+plus `snn`, `rsi`, `fidelity` where shown; create labels if missing,
 do not invent new ones. After filing, reply with the 10 URLs in order
 and stop. Resource rule: file sequentially; no parallel workers.
 
@@ -249,7 +249,7 @@ and stop. Resource rule: file sequentially; no parallel workers.
 
 ## 6. GitHub issues (copy verbatim)
 
-### Issue 01 — Merge `rsi/proxy` and prove proxy fidelity before it judges anything
+### Issue 01: Merge `rsi/proxy` and prove proxy fidelity before it judges anything
 
 **Title:** Merge rsi/proxy and gate proxy use on measured fidelity
 **Labels:** `snn`, `rsi`, `fidelity`
@@ -268,7 +268,7 @@ that replays ≥6 historical candidates (existing weights lineages) and
 prints pairwise rank agreement, pairs count, epochs/seeds/subset used,
 and wall saving vs full eval. Add a hard gate: proxy selection APIs
 return "unproven" (no winner) unless agreement ≥ threshold on ≥3
-pairs (branch constants `AGREE_THRESHOLD=0.8`, `MIN_PAIRS=3` — keep or
+pairs (branch constants `AGREE_THRESHOLD=0.8`, `MIN_PAIRS=3`; keep or
 justify any change in the PR).
 
 **Scope (out).** No `edits.py`, no `self_gate.py`, no loop wiring, no
@@ -293,7 +293,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-### Issue 02 — Probe IR v2: typed constants and branching (one feature per PR)
+### Issue 02: Probe IR v2: typed constants and branching (one feature per PR)
 
 **Title:** Extend probe IR with constants and Bool/select, fully validated
 **Labels:** `snn`, `rsi`
@@ -335,7 +335,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-### Issue 03 — Spike-to-edit decoder with reject-on-tie semantics
+### Issue 03: Spike-to-edit decoder with reject-on-tie semantics
 
 **Title:** Add fixed spike decoder emitting ActionSpace edits
 **Labels:** `snn`, `rsi`
@@ -378,7 +378,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-### Issue 04 — Factor monolith into transmitting modules (encoder/op/operand/structure)
+### Issue 04: Factor monolith into transmitting modules (encoder/op/operand/structure)
 
 **Title:** Factor SearchPolicy into signal modules with per-module losses
 **Labels:** `snn`, `rsi`
@@ -427,7 +427,7 @@ not co-run with training loops (freeze lesson in plan §1).
 
 ---
 
-### Issue 05 — Author without fallback: programming acceptance
+### Issue 05: Author without fallback: programming acceptance
 
 **Title:** Remove enumerator fallback from acceptance; add path metric
 **Labels:** `snn`, `rsi`, `fidelity`
@@ -471,7 +471,7 @@ before this lands).
 
 ---
 
-### Issue 06 — Expand frozen corpus and wire curriculum proposals
+### Issue 06: Expand frozen corpus and wire curriculum proposals
 
 **Title:** Grow 11-task corpus with frozen splits and curriculum loop
 **Labels:** `snn`, `rsi`, `fidelity`
@@ -512,7 +512,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-### Issue 07 — Typed trainer-edit operators with structural exclusion
+### Issue 07: Typed trainer-edit operators with structural exclusion
 
 **Title:** Add edits.py trainer operators; gate/sandbox unnameable
 **Labels:** `snn`, `rsi`
@@ -556,7 +556,7 @@ sequentially after 04 so fields match new spec). **Blocks:** 08.
 
 ---
 
-### Issue 08 — Inward promotion gate with fenced trial and rollback
+### Issue 08: Inward promotion gate with fenced trial and rollback
 
 **Title:** Add self_gate.py fenced trial, rollback, red-team proof
 **Labels:** `snn`, `rsi`, `fidelity`
@@ -598,7 +598,7 @@ python -m unittest discover -s tests -t .
 
 ---
 
-### Issue 09 — Wire `rsi_loop`: propose → screen → confirm → promote
+### Issue 09: Wire `rsi_loop`: propose → screen → confirm → promote
 
 **Title:** Add scripts/rsi_loop.py unattended self-edit cycles
 **Labels:** `snn`, `rsi`, `fidelity`
@@ -610,7 +610,7 @@ frozen session's integrator (merge edits/proxy/gate → `rsi/loop`)
 never ran; this issue replaces it with sequential merges already
 landed by Issues 01/07/08.
 
-**Scope (in).** New `scripts/rsi_loop.py`: per cycle — SNN modules
+**Scope (in).** New `scripts/rsi_loop.py`: per cycle, SNN modules
 emit edit signal → decoder → `edits.py` operator → proxy screen iff
 proven → `self_gate` full-eval fence → promote/rollback → lineage +
 JSONL cycle record (cycle, edit diff, proxy score or "unproven",
@@ -642,7 +642,7 @@ python scripts/rsi_loop.py --cycles 1 --dry-run --seed 0
 
 ---
 
-### Issue 10 — Weights release + hub download verification per gain
+### Issue 10: Weights release + hub download verification per gain
 
 **Title:** Release weights-vN on verified gain; prove hub downloads
 **Labels:** `rsi`, `fidelity`
@@ -697,7 +697,7 @@ python -m unittest discover -s tests -t .
   executing rendered source, editing gate/sandbox/lineage via SNN,
   daemonised continuous training, publishing `joeos-autonomy`.
 
-## Appendix — File map (evidence for the filer)
+## Appendix: File map (evidence for the filer)
 
 | File | Role in this plan |
 |---|---|
@@ -715,7 +715,7 @@ python -m unittest discover -s tests -t .
 | `scripts/train.py` | Canonical training entry (`just train`) |
 | `tests/` (14 files) | Per-issue validation commands above |
 
-## Appendix — Delivery log (issues 13-43, code-v1 onward)
+## Appendix: Delivery log (issues 13-43, code-v1 onward)
 
 Filed verbatim on GitHub in dependency order; code released as
 `code-vN` tags with GitHub releases. Strata (beam baseline):

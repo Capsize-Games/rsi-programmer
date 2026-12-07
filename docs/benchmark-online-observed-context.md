@@ -17,7 +17,8 @@ A gain cannot be attributed to feedback-only learning or described as an
 SNN-learning-only improvement.
 
 Candidate feedback remains post-execution: the environment executes each
-chosen graph on the six observed rows, then returns the existing reward. Decision features exclude solver results, root or phase metadata, task
+chosen graph on the six observed rows, then returns the existing reward.
+Decision features exclude solver results, root or phase metadata, task
 identifiers, the exact answer polynomial and the 32 held input-output pairs.
 An opaque episode ID is used only for boundary validation; it never enters
 encoding, action probabilities or updates. Held checking remains
@@ -129,13 +130,13 @@ projection hashes, and full CPU cost. Include context preparation and cold
 probe in the full-cost comparison. Report capacity diagnostic overhead
 separately and include it in total experiment CPU. The capacity side study
 never affects a policy or selects an encoding, so it is excluded from per-arm
-search gates; no allocation of its cost to individual arms is claimed. Include setup/reset, graph
-execution, updates, and held-checker CPU. Keep all failures in summaries and
-denominators. A sequential process may report whole-process peak RSS only;
-it cannot support per-arm peak-memory claims.
+search gates and its cost is not allocated to individual arms. Include
+setup/reset, graph execution, updates, and held-checker CPU. Keep all failures
+in summaries and denominators. A sequential process may report whole-process
+peak RSS only; it cannot support per-arm peak-memory claims.
 
 This is a software diagnostic on one small synthetic task stream. Repeated
-functions do not establish generalization to new functions. It does not
+functions do not test generalization to new functions. It does not
 validate real sensors, Raspberry Pi deployment, chip behavior, or energy use.
 Any hardware-learning claim needs a separate sensing, update, persistence,
 power, and evaluation contract.

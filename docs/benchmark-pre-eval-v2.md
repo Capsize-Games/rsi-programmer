@@ -36,7 +36,7 @@ budgets are reported at 0.25, 0.50, 0.75, and 1.00. Paired task bootstrap
 intervals average across training seeds and resample tasks within family; they
 are descriptive and do not alter the decision rule.
 
-Run with `python scripts/benchmark_pre_eval_v2.py --output PATH`. The output
+Run with `.venv/bin/python scripts/benchmark_pre_eval_v2.py --output PATH`. The output
 directory must not already exist. A nonzero exit indicates a failed or
 incomplete run; inspect `manifest.json`, `raw.jsonl`, and `training.json` for
 the recorded evidence. Runtime and operation counts are reported directly;

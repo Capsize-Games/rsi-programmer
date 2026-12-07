@@ -24,13 +24,13 @@ Every arm solved every task (48/48 per seed, seeds 0-2):
 Equal-total-CPU truncation (frozen task order, averaged over
 seeds): against streaming's 1.906 s total, trained MLP reaches
 0.299 solved fraction and trained recurrent 0.278, vs streaming
-1.0 — `kill_vs_streaming` for both. Against heuristic, trained
+1.0 (`kill_vs_streaming` for both). Against heuristic, trained
 MLP reaches 0.993 vs a truncated heuristic 0.958 (no kill);
 trained recurrent 0.889 vs 1.0 (kill). The frozen `decide()`
 requires kills against both baselines, so the mechanical verdict
 is `CONTINUE` (`close_line: false`, recurrent arm closed).
 
-## What this does and does not establish
+## Scope and findings
 
 - **Ceiling effect.** With a 10 CPU-second cell budget and a
   131072-candidate backstop, every arm including random solves

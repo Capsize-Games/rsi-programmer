@@ -22,7 +22,7 @@ inferred from that description, not measured timestamp fields.
 
 The first channel is `x`, fixed before outcomes. We do not use the paper's
 extrapolated failure-time labels. The three configurations describe blade
-weight arrangements; they do not establish healthy/faulty truth. Source
+weight arrangements rather than healthy/faulty ground truth. Source
 recordings contain no observed physical transitions between conditions.
 
 Official archive SHA-256:
@@ -96,7 +96,7 @@ minute, along with errors, per-speed results and model/work hashes.
 
 The practical gate requires at least 80% event recall and at most one sham
 false alarm per minute in every seed. The adaptation and SNN-specific
-gates additionally require a ten-point recall improvement over frozen SNN
+gates also require a ten-point recall improvement over frozen SNN
 and the plastic continuous control, respectively, without more sham false
 alarms. The competitive gate compares with eligible cheap baselines.
 These are frozen descriptive pilot gates, not statistical independence

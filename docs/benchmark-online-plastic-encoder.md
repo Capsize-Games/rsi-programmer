@@ -83,7 +83,7 @@ projections and readout; readout hashes are retained separately to compare
 the unchanged control arms with the prior observed-context bundle. Whole-run
 peak RSS is a process-wide maximum, not a per-arm memory estimate.
 
-This is a software diagnostic on one repeated synthetic task stream. It does
-not establish generalization to new functions, learning from real sensors,
-Raspberry Pi performance, chip behavior, or energy use. Those claims require
+This protocol is a software diagnostic on one repeated synthetic task stream.
+Generalization to new functions, real-sensor learning, Raspberry Pi
+performance, chip behavior, and energy use are out of scope and require
 separate hardware and sensing measurements.

@@ -72,8 +72,9 @@ restart the episode or generate a learner update.
 The frozen comparison has five arms: persistent online SNN, frozen SNN with
 the same seeded initial weights, SNN updates reset at each episode boundary,
 an online nonspiking policy, and fixed grammar streaming. All arms use the
-same corpus, task order, candidate budgets, and typed graph interpreter. The
-controller configuration is frozen at six input features, 16 hidden units,
+same corpus, task order, candidate budgets, and typed graph interpreter.
+
+The controller configuration is frozen at six input features, 16 hidden units,
 six SNN steps, learning rate `0.05`, eligibility decay `0.0`, reward baseline
 `0.05`, membrane leak beta `0.8`, threshold `1`, weight clip `5`, and update
 clip `0.05`. The seeded random projection is not trained. Credit applies only
@@ -107,11 +108,12 @@ at least a 10-point pooled first-lane margin, no fewer accepted tasks, and no
 greater total CPU time. The streaming comparison is a deployment gate: at
 both budgets it must have no fewer accepted tasks and no greater total CPU
 time than fixed grammar streaming. A failed gate is reported as a negative
-result; passing this small pilot is descriptive and does not establish
+result; passing this small pilot is descriptive only and does not prove
 generalization.
 
 This is a prior-adaptation pilot over one finite synthetic operator-family
-stream. Unique target polynomials prevent exact-function repeats, but do not
-establish generalization to unseen domains or real sensing. Results that do
-not consistently distinguish persistent updates from frozen, per-episode
-reset, and nonspiking controls should be reported as inconclusive or negative.
+stream. Unique target polynomials prevent exact-function repeats, while
+scope remains limited to this synthetic stream rather than unseen domains or
+real sensing. Results that do not consistently distinguish persistent updates
+from frozen, per-episode reset, and nonspiking controls are reported as
+inconclusive or negative.

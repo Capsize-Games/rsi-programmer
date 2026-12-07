@@ -1,73 +1,80 @@
 # rsi-programmer
 
-The primary development track is neural program synthesis: a learner that
-constructs executable programs and improves from independently checked
-training experience. The
-[programmer roadmap](tracks/programmer/README.md) defines the milestones.
-The [edit-value experiment](tracks/programmer/edit-value-results.md)
-passes 1/6 fresh array functions, tied with untrained, classical and
-incumbent routes, and 0/3 on the original array tasks. Accepted programs
-qualified on 20 actual cases per language (89 executions per backend).
-No learning benefit or broader-family gain is established. The first
-[runner campaign](tracks/programmer/campaign-runner.md) ran both
-development recipes at 0/3 and stopped NO_MEASURED_GAIN without opening
-its audit; its adapter supports only bounded integer-list programs.
-Three bounded [list-output trials](tracks/programmer/array-results.md)
-construct 0/3 programs each, matching untrained controls. Four supplied
-controls pass 20 Python and CURLEE cases each, including 512 outputs
-from 256 inputs. See the
-[frozen-transfer result](tracks/programmer/frozen-transfer-results.md):
-11/18 unseen functions pass in both languages (20 held cases each),
-matching untrained 11/18 against classical 14/18. Full measured
-controller CPU is 71.614 s
-trained, 26.600 s untrained and 21.127 s classical, excluding historical
-donor-library creation. No training or cost benefit is established.
-The [branch-composition result](tracks/programmer/branch-results.md)
-accepts all 11 development tasks in Python and CURLEE, with 40 held cases
-each per language. It adds largest magnitude, capped-value sum and capped
-count by composing verified branches and choosing shared expressions.
-The host supplies the composition grammar; the learner's weights stay
-fixed during search. A stronger classical control also solves all eleven.
-General programming and a matched-total-cost advantage remain unproven.
-The preceding [query-repair result](tracks/programmer/context-repair-results.md)
-accepts 8/11 development tasks in Python and CURLEE: six earlier utilities,
-maximum and minimum, each with 40 held cases per language. Three more
-complex tasks remain unsolved. The learner resynthesizes conditions from
-visible counterexamples in verified contexts; weights stay fixed during
-repair. This remains bounded component transfer, not general programming.
-The preceding [context-growth trial](tracks/programmer/context-growth-results.md)
-constructed maximum from a qualified minimum donor, passing 40 Python
-and 40 CURLEE cases. Its retained-model route keeps the six earlier
-utilities but fails to retain minimum, for 7/11 accepted tasks. The
-minimum remains separately qualified in the
-[component-transfer trial](tracks/programmer/component-results.md).
-Training contains these algorithmic components inside other functions.
-The preceding [stateful follow-up](tracks/programmer/stateful-results.md)
-solved 0/5 new tasks, including maximum and capped-count programs. A broader
-curriculum did not improve that result and retained only 5/6 earlier tasks.
-Supplied control programs passed all five tasks in Python and CURLEE;
-the learner's generalization is the current limitation.
-The preceding [verified-fragment trial](tracks/programmer/repair-results.md)
-retains four statement-generated utilities and repairs two more. All six
-pass 40 held cases each in Python and CURLEE. The learner constructs new
-conditions within contexts mined from previously checked programs; the
-emitter supplies syntax lowering and file handling. General programming
-and a neural cost advantage remain unproven. The preceding
-[statement-construction trial](tracks/programmer/statement-results.md)
-retains its failures and development results.
-The earlier [list-composition result](tracks/programmer/language-results.md)
-is retained separately.
+Program synthesis research with independent semantic checking across Python
+and CURLEE. Every accepted program must pass execution checks outside the
+learner; learner scores alone never confer acceptance.
 
-The work is separated into three [research tracks](tracks/README.md):
+The repository is organized into three [research tracks](tracks/README.md):
 
-| Track | Current focus | Checks |
-| --- | --- | --- |
-| [Programmer](tracks/programmer/README.md) | Primary; generated Python and CURLEE code that executes correctly | `just test-programmer` |
-| [Sensing](tracks/sensing/README.md) | Preserved timed prediction and adaptation experiments | `just test-sensing` |
-| [Sound Companion](tracks/sound-companion/README.md) | Preserved native supervised sound-learning app | `just test-companion` |
+| Track | Status | Focus | Checks |
+| --- | --- | --- | --- |
+| [Programmer](tracks/programmer/README.md) | Primary | Synthesized Python and CURLEE programs verified by independent execution | `just test-programmer` |
+| [Sensing](tracks/sensing/README.md) | Preserved | Timed prediction, online adaptation, and change detection on recorded and live streams | `just test-sensing` |
+| [Sound Companion](tracks/sound-companion/README.md) | Preserved | Native desktop sound-learning app with SNN action selection and matcher control | `just test-companion` |
 
 `just tracks` lists the declared scopes. Track separation preserves existing
-runtime import paths, fixtures, evidence and aggregate test commands.
+runtime import paths, fixtures, evidence, and aggregate test commands.
+
+## Programmer track status
+
+The [programmer roadmap](tracks/programmer/README.md) defines the capability
+stages and acceptance rules.
+
+### Recent sealed evaluations
+
+- **Cost-lever LLM inversion (PROCEED):** Under the frozen
+  [cost-lever design](tracks/programmer/lever-sealed-design.md) (Spark 1.3
+  proposer with Python-first gating and near-miss repair on 90 sealed tasks),
+  the [sealed one-shot run](artifacts/inversion-sealed-20261126/full/inversion-dev-results.md)
+  accepts 73/90 tasks in both Python and CURLEE (vs. 46/90 without repair,
+  9/90 streaming, and 0/90 untrained), reaches 41 deep-family tasks where
+  streaming scores zero, and achieves an exact per-task cost ratio of 1.108
+  against the M=3 bar on 9 shared tasks.
+- **Initial LLM inversion dev diagnostic (KILL):** The preceding 30-task
+  [dev diagnostic](tracks/programmer/inversion-dev-results.md) reached 28/30
+  accepts (16 deep tasks) but failed its cost bar at 5.605 per shared accept
+  versus M=3, motivating the cost-lever redesign.
+- **Closed ANN/SNN construction and ranking lines:** Preregistered sealed runs
+  closed the standalone neural construction and CPU-matched ranking routes:
+  - [Sealed data-scaling](tracks/programmer/scaling-sealed-results.md) (4,800
+    train / 12,000 eval): 1,626.7 mean credited solves vs. 1,880.0 streaming
+    at equal CPU (FAIL).
+  - [Sealed execution-feedback](tracks/programmer/feedback-construction-results.md)
+    (300 hard tasks): 18.7 mean solves vs. 28.7 imitation, 0 untrained, and
+    63.3 streaming (~47x equal-CPU deficit; FAIL).
+  - [Sealed construction-v1](tracks/programmer/construction-final-results.md):
+    passed its learning gate (94–119/244 vs. 0–3 controls) but failed its cost
+    gate on missing full coverage.
+  - [Frozen branch transfer v2](tracks/programmer/frozen-transfer-results-v2.md):
+    classical 38/54 vs. trained 27–30/54 and untrained 27–30/54.
+  - [CPU-matched learned ranking](docs/benchmark-cpu-matched-result.md): all
+    arms hit 48/48, with streaming at 1.906 s CPU vs. 7.025 s trained MLP.
+
+### Earlier development trials
+
+Earlier bounded trials on Python and CURLEE statement, branch, and array
+synthesis are preserved in `tracks/programmer/`:
+
+- **Array and campaign trials:** [edit-value](tracks/programmer/edit-value-results.md)
+  (1/6 fresh array functions, tied with controls; 0/3 original),
+  [campaign runner](tracks/programmer/campaign-runner.md) (0/3, stopped
+  `NO_MEASURED_GAIN`), and [list-output trials](tracks/programmer/array-results.md)
+  (0/3 each; supplied controls pass 20 cases per language).
+- **Transfer and branch composition:**
+  [frozen transfer v1](tracks/programmer/frozen-transfer-results.md) (11/18
+  unseen functions vs. 14/18 classical),
+  [branch composition](tracks/programmer/branch-results.md) (11/11 dev tasks,
+  matched by classical control),
+  [query repair](tracks/programmer/context-repair-results.md) (8/11),
+  [context growth](tracks/programmer/context-growth-results.md) (7/11), and
+  [component transfer](tracks/programmer/component-results.md).
+- **Stateful, fragment, and list baselines:**
+  [stateful follow-up](tracks/programmer/stateful-results.md) (0/5 new tasks),
+  [verified-fragment repair](tracks/programmer/repair-results.md) (6/6),
+  [statement construction](tracks/programmer/statement-results.md) (4/6), and
+  [list composition](tracks/programmer/language-results.md).
+
+## Earlier SNN ranker and search architecture
 
 Earlier experiments study a spiking neural network (SNN) as a ranking policy
 for arithmetic program synthesis. Those policies rank candidate operations;
@@ -77,41 +84,49 @@ accepted programs against the frozen training and held-out expectations.
 
 The repository includes a trace-trained `SearchPolicy`, author and beam
 search, a modular policy, a bit-slice lattice, task-family generators,
-and promotion/evaluation loops. The implementation and its limits are
+and promotion/evaluation loops. Their implementation and limits are
 described in [architecture.md](architecture.md). Historical performance
 figures in earlier reports used older feature encodings and work
-counters; they should not be read as measurements of the current code.
+counters and are not comparable to measurements of the current code.
 
-The [audit follow-up](docs/audit-followup.md) records subsequent fixes.
-The [architecture follow-ups](docs/architecture-followups.md) track the
-pre-evaluation search experiment and its evaluation gates.
-The [code-v45 amendments and validation](docs/audit-amendments.md) retain
-that release's exact test results and three-seed measurement.
-The [historical adversarial
-review](docs/audit-review-5c6701b.md) includes reproductions for issues
-#51–#71 and the baseline measurement at `5c6701b`.
+- [Audit follow-up](docs/audit-followup.md): fixes after the October 2026 review.
+- [Architecture follow-ups](docs/architecture-followups.md): pre-evaluation
+  search experiment and evaluation gates.
+- [Code-v45 amendments and validation](docs/audit-amendments.md): exact test
+  results and three-seed ranker measurement.
+- [Historical adversarial review](docs/audit-review-5c6701b.md): reproductions
+  for issues #51–#71 and baseline measurements at `5c6701b`.
 
 ## Layout
 
-- `rsi_programmer/` — policies, search, typed-DAG validation,
-  training, task fixtures, and evaluation utilities.
-- `fixtures/` — frozen task families used for training and evaluation.
-- `scripts/train.py` — canonical ranker training entry point.
-- `tests/` — unit and integration checks for search, training, and
-  independent acceptance.
+- `rsi_programmer/`: synthesis policies and search (LLM inversion,
+  construction/statement/array modules, SNN ranker, typed-DAG validation),
+  sensing/audio predictors, Sound Companion modules, and evaluation utilities.
+- `fixtures/`: frozen task families, benchmark protocols, and sealed corpora.
+- `scripts/`: canonical training (`scripts/train.py`), track runner
+  (`scripts/tracks.py`), benchmark runners, auditors, and Sound Companion
+  launchers.
+- `tracks/`: research track roadmaps, protocols, and experiment results.
+- `docs/`: benchmark specifications, result reports, and historical audits.
+- `tests/`: unit, contract, and integration checks across all three tracks.
 
 ## Run it
 
+Requires Python 3.12 or newer, `just`, `uv`, and a local checkout of
+`Capsize-Games/spikeforge`.
+
 ```sh
 just setup          # create .venv and install project dependencies
-just test           # run the full test suite
+just test-fast      # run the fast test lane
+just test           # run the full test suite (includes slow and retry lanes)
 just train          # seed 0, 50 epochs; writes weights/
 ```
 
-`spikeforge` is a source dependency (Capsize-Games/spikeforge); `just
-setup` uses a local checkout. For another location, pass its absolute
-checkout root as a positional argument: `just setup /path/to/spikeforge`.
-Torch CPU wheels come from the PyTorch index (see `requirements.txt`).
+`spikeforge` is a source dependency (`Capsize-Games/spikeforge`); `just
+setup` defaults to `$HOME/Projects/spikeforge/spikeforge`. For another
+location, pass its absolute checkout root as a positional argument:
+`just setup /path/to/spikeforge`. Torch CPU wheels come from the PyTorch
+index (see `requirements.txt`).
 
 For lazy evaluation, import `pre_evaluation_search` from
 `rsi_programmer.pre_eval`. It accepts the same training-row specification

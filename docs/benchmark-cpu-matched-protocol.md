@@ -44,7 +44,7 @@ A cap win that loses on time is not a win.
 ## Full run (serialized phase)
 
 ```sh
-python scripts/benchmark_cpu_matched.py --output artifacts/benchmark-cpu-matched-v1
+.venv/bin/python scripts/benchmark_cpu_matched.py --output artifacts/benchmark-cpu-matched-v1
 ```
 
 Estimated wall time: about 5 minutes single-threaded
@@ -54,7 +54,7 @@ measured fits across 3 seeds, from pre-freeze probes).
 ## Smoke validation (this issue, tiny subset)
 
 ```sh
-python scripts/benchmark_cpu_matched.py --output /tmp/cm_smoke --smoke
+.venv/bin/python scripts/benchmark_cpu_matched.py --output /tmp/cm_smoke --smoke
 ```
 
 One seed, two tasks, 12 cells, exit 0, verdict machinery runs.

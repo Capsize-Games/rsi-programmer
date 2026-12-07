@@ -29,7 +29,7 @@ accepted held-out solution.
 
 The fixed heuristic, seeded random, MLP and nonspiking recurrent controls
 are implemented. MLP and SNN each have 225 parameters; recurrent has 497.
-Equal parameter counts do not establish equal capacity or compute.
+Equal parameter counts do not imply equal capacity or compute.
 Recurrent control state is fresh per candidate drive, not task memory.
 
 Sequential validation under `/tmp/rsi-programmer-builder.lock` passed:
@@ -43,7 +43,8 @@ and after each command. Benchmark files under construction are excluded
 from this checkpoint's input scope and were not imported by these tests.
 Slow, retry and full discovery were not rerun: this change adds a path and
 controls without changing the existing eager runtime. The frozen benchmark
-remains in progress; no new performance result is claimed here.
+was still in progress at this checkpoint, so this section records
+implementation validation only.
 
 [Focused log](../artifacts/pre-eval-validation-20261018/focused.log),
 [fast log](../artifacts/pre-eval-validation-20261018/fast.log),
@@ -77,8 +78,8 @@ cover all runtime/test Python, scripts, JSON fixtures, requirements,
 justfile and the full imported SpikeForge Python source tree, unchanged
 before and after each command. Slow, retry and full discovery were not
 rerun; the preceding eager paths remain unchanged. Full measurement and
-its independent result audit are pending at this checkpoint; #73 stays
-open and no performance advantage is claimed.
+its independent result audit were pending at this checkpoint; #73 stayed
+open pending the full measurement run.
 
 [Protocol and usage](benchmark-pre-eval.md),
 [focused log](../artifacts/pre-eval-benchmark-validation-20261018/focused.log),
@@ -154,7 +155,7 @@ and [dated CI status](../artifacts/pre-eval-benchmark-validation-20261018/ci-obs
 Judge the initial experiment by independently checked evaluation success
 at fixed candidate work and by work at matched success. Report policy,
 operand, validation and elapsed-time costs separately; candidate counts
-alone do not establish a total-compute improvement. Keep the predeclared
+alone do not measure total compute. Keep the predeclared
 recipes, unsuccessful tasks and negative results. Repeated seeds do not
-create independent tasks, and a neural contribution does not establish a
+create independent tasks, and a neural gain alone does not isolate a
 specific benefit from spiking dynamics.
