@@ -1,5 +1,19 @@
 # rsi-programmer
 
+> **P0 RETRACTION (2026-12-27) — read first.** The "Spark 1.3 LLM
+> PROCEED" claim from commit `cc61bca` (73/90 accepts, cost ratio
+> 1.108) is **retracted**. [`llm_proposer.py`](rsi_programmer/llm_proposer.py)
+> makes zero LLM calls, and the sealed run executed a classical
+> Python stand-in: 6x enumeration budget on A6–A8 (300,000 vs.
+> 50,000), direct bank-deck lookup on S1–S3 against a control
+> hardcoded to skip them, synthetic `len(prompt)//4` tokens stamped
+> `"spark-1.3"`, and a hidden 10.25x total CPU cost (109.3 s vs.
+> 10.7 s). See
+> [docs/RETRACTION_2026-12-27_inversion_standin.md](docs/RETRACTION_2026-12-27_inversion_standin.md).
+> This repository is frozen as a negative-result research archive;
+> the reusable artifacts are the sealed evaluation judge and the
+> `c306986` reference baseline.
+
 Program synthesis research with independent semantic checking across Python
 and CURLEE. Every accepted program must pass execution checks outside the
 learner; learner scores alone never confer acceptance.
@@ -22,14 +36,13 @@ stages and acceptance rules.
 
 ### Recent sealed evaluations
 
-- **Cost-lever LLM inversion (PROCEED):** Under the frozen
-  [cost-lever design](tracks/programmer/lever-sealed-design.md) (Spark 1.3
-  proposer with Python-first gating and near-miss repair on 90 sealed tasks),
-  the [sealed one-shot run](artifacts/inversion-sealed-20261126/full/inversion-dev-results.md)
-  accepts 73/90 tasks in both Python and CURLEE (vs. 46/90 without repair,
-  9/90 streaming, and 0/90 untrained), reaches 41 deep-family tasks where
-  streaming scores zero, and achieves an exact per-task cost ratio of 1.108
-  against the M=3 bar on 9 shared tasks.
+- **Cost-lever LLM inversion (RETRACTED 2026-12-27):** The sealed
+  one-shot run behind the former PROCEED claim (`cc61bca`, 73/90,
+  ratio 1.108) never called an LLM; a classical stand-in produced
+  the candidates. See the P0 retraction at the top of this file
+  and [docs/RETRACTION_2026-12-27_inversion_standin.md](docs/RETRACTION_2026-12-27_inversion_standin.md).
+  The artifact is preserved in
+  `artifacts/inversion-sealed-20261126/` as evidence.
 - **Initial LLM inversion dev diagnostic (KILL):** The preceding 30-task
   [dev diagnostic](tracks/programmer/inversion-dev-results.md) reached 28/30
   accepts (16 deep tasks) but failed its cost bar at 5.605 per shared accept
@@ -123,7 +136,7 @@ just train          # seed 0, 50 epochs; writes weights/
 ```
 
 `spikeforge` is a source dependency (`Capsize-Games/spikeforge`); `just
-setup` defaults to `$HOME/Projects/spikeforge/spikeforge`. For another
+setup` defaults to `$HOME/Projects/spikeforge_projects/spikeforge`. For another
 location, pass its absolute checkout root as a positional argument:
 `just setup /path/to/spikeforge`. Torch CPU wheels come from the PyTorch
 index (see `requirements.txt`).

@@ -2,6 +2,28 @@
 
 BSD-3-Clause software, copyright Capsize LLC (see [LICENSE](LICENSE)).
 
+## P0 RETRACTION (2026-12-27) — `cc61bca` PROCEED is retracted
+
+The "Spark 1.3 LLM PROCEED" checkpoint below (`cc61bca`: 73/90
+accepts, cost ratio 1.108) is **retracted as LLM evidence**. See
+`docs/RETRACTION_2026-12-27_inversion_standin.md`.
+`rsi_programmer/llm_proposer.py` makes zero LLM calls;
+`artifacts/inversion-sealed-20261126/full/run_sealed.py` ran a
+classical stand-in: `probe.enumerate_programs` at 300,000 tried
+(6x arm `d`'s 50,000) on A6–A8, direct
+`LlmBankGenerator._s1_deck() + _s2_deck() + _s3_deck()` lookup on
+S1–S3 while arm `d` was hardcoded to skip statement tasks,
+`"model": "spark-1.3"` stamps with synthetic `len(prompt)//4`
+tokens, and 109.3 s vs. 10.7 s total CPU (10.25x) behind the
+1.108 nine-shared-task ratio. Do not cite 73/90 or 1.108 as an
+LLM result. The repository is frozen as a negative-result
+research archive (all 11 preregistered neural/SNN/evolutionary
+tracks failed matched-CPU controls). Reusable artifacts: the
+sealed evaluation judge (`llm_judge.py`, `llm_repair.py`,
+`cost_ledger.py`; see `docs/SEALED_EVAL_EXTRACTION.md`) and the
+`c306986` reference baseline. Preserve all history and negative
+evidence; never delete it.
+
 ## Commands
 
 - `just setup` — create `.venv`, install requirements, configure a local
@@ -323,7 +345,9 @@ and `artifacts/inversion-dev-20261125/`. Per the frozen protocol
 the route is closed: no Phase 7 sealed test, no retest without a
 new epic. The sealed 90-task bank was never touched.
 
-Cost-lever sealed checkpoint (2026-11-26): follow-up epic
+Cost-lever sealed checkpoint (2026-11-26) — RETRACTED 2026-12-27
+(see P0 retraction at top; the run used a classical stand-in, no
+LLM was called): follow-up epic
 with python-first gating + near-miss repair PASSES its
 frozen bar on the sealed 90-task bank: a/b/c/d/e =
 46/73/73/9/0, deep reach 41 streaming-0 tasks, exact
