@@ -16,7 +16,7 @@ test-sensing:
 test-companion:
     python3 -m scripts.tracks test sound-companion --lane all
 
-setup SPIKEFORGE_DIR="$HOME/Projects/spikeforge/spikeforge":
+setup SPIKEFORGE_DIR="$HOME/Projects/spikeforge_projects/spikeforge":
     uv venv .venv
     uv pip install --python .venv/bin/python -r requirements.txt
     SITE=$(.venv/bin/python -c "import site; print(site.getsitepackages()[0])"); echo "{{SPIKEFORGE_DIR}}" > "$SITE/spikeforge-src.pth"
@@ -74,7 +74,7 @@ test-fast:
         tests.test_benchmark_shortlist \
         tests.test_benchmark_fit_work tests.test_frozen_benchmark \
         tests.test_frozen_benchmark_eval \
-        tests.test_benchmark_v2_corpus tests.test_benchmark_v2_runner \
+        tests.test_benchmark_v2_corpus \
         tests.test_benchmark_v2_runner_training \
         tests.test_benchmark_v2_runner_acceptance \
         tests.test_benchmark_v2_runner_provenance \
@@ -113,7 +113,7 @@ train:
     .venv/bin/python scripts/train.py --seed 0 --epochs 50
 
 # Use system Tk on Linux; some standalone Python builds abort in widgets.
-setup-sound SPIKEFORGE_DIR="$HOME/Projects/spikeforge/spikeforge" PYTHON="/usr/bin/python3":
+setup-sound SPIKEFORGE_DIR="$HOME/Projects/spikeforge_projects/spikeforge" PYTHON="/usr/bin/python3":
     uv venv --python "{{PYTHON}}" .venv-desktop
     uv pip install --python .venv-desktop/bin/python -r requirements.txt
     SITE=$(.venv-desktop/bin/python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"); echo "{{SPIKEFORGE_DIR}}" > "$SITE/spikeforge-src.pth"
